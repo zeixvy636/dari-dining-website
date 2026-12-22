@@ -60,6 +60,9 @@ a { color: inherit; text-decoration: none; }
 .reveal-ready [data-reveal="right"] { transform: translate3d(28px, 0, 0); }
 .reveal-ready [data-reveal="scale"] { transform: translate3d(0, 24px, 0) scale(0.985); }
 
+.reveal-ready [data-reveal].reveal-out-up { transform: translate3d(0, -24px, 0); }
+.reveal-ready [data-reveal].reveal-out-down { transform: translate3d(0, 24px, 0); }
+
 .reveal-ready [data-reveal].is-revealed {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);

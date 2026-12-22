@@ -23,7 +23,7 @@ var DESSERT_OPTIONS = [
   { name: "Pulut Injeolmi Panna Cotta", meta: "" }
 ];
 
-/* ---------- Animasi muncul saat scroll (halus, sekali saja) ---------- */
+/* ---------- Animasi muncul dan keluar saat scroll (dua arah) ---------- */
 (function initScrollReveal() {
   if (!("IntersectionObserver" in window)) return;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -58,9 +58,22 @@ var DESSERT_OPTIONS = [
 
   var observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-revealed");
-      observer.unobserve(entry.target);
+      var el = entry.target;
+      if (entry.isIntersecting) {
+        el.classList.remove("reveal-out-up", "reveal-out-down");
+        el.classList.add("is-revealed");
+        return;
+      }
+      /* Keluar layar: elemen di atas layar keluar ke atas, elemen di bawah layar keluar ke bawah. */
+      el.classList.remove("is-revealed");
+      var rect = entry.boundingClientRect;
+      if (rect.bottom <= 0) {
+        el.classList.add("reveal-out-up");
+        el.classList.remove("reveal-out-down");
+      } else {
+        el.classList.add("reveal-out-down");
+        el.classList.remove("reveal-out-up");
+      }
     });
   }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
 
