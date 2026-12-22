@@ -19,8 +19,8 @@ var MAIN_COURSE_OPTIONS = [
   { name: "Galbi-Style King Oyster Mushroom", type: "Vegetarian" }
 ];
 var DESSERT_OPTIONS = [
-  { name: "Jasuke Entremet with Donjang Caramel Fudge", meta: "" },
-  { name: "Black Sesame & Coconut Panna Cotta", meta: "" }
+  { name: "Corn Chijeu Entremet", meta: "" },
+  { name: "Pulut Injeolmi Panna Cotta", meta: "" }
 ];
 
 /* ---------- Animasi muncul saat scroll (halus, sekali saja) ---------- */
