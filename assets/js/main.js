@@ -12,8 +12,7 @@ var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWFgcuWq4crZ00B-
 /* Ukuran maksimal file bukti bayar (dalam MB) */
 var MAX_FILE_MB = 5;
 
-/* Reservasi: maksimal pax per meja dan pilihan main course */
-var MAX_PAX = 5;
+/* Reservasi: pilihan main course */
 var MAIN_COURSE_OPTIONS = ["Beef", "Seafood", "Vegetarian"];
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -96,13 +95,7 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
-    if (count > MAX_PAX) {
-      paxMenuEmpty.textContent = "Maximum " + MAX_PAX + " guests per table. Please enter " + MAX_PAX + " or fewer.";
-      paxMenuEmpty.classList.add("warn");
-      paxMenuEmpty.style.display = "";
-      return;
-    }
-
+    paxMenuEmpty.classList.remove("warn");
     paxMenuEmpty.style.display = "none";
 
     for (var i = 1; i <= count; i++) {
@@ -315,9 +308,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     if (!pax || !/^\d+$/.test(pax) || Number(pax) < 1) {
       return showError("Please enter the number of pax (minimum 1).");
-    }
-    if (Number(pax) > MAX_PAX) {
-      return showError("Maximum " + MAX_PAX + " guests per table.");
     }
     var paxCount = Number(pax);
     var mainCourses = [];
