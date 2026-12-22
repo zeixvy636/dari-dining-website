@@ -20,8 +20,7 @@ var MAIN_COURSE_OPTIONS = [
 ];
 var DESSERT_OPTIONS = [
   { name: "Jasuke Entremet with Donjang Caramel Fudge", meta: "" },
-  { name: "Black Sesame & Coconut Panna Cotta", meta: "No Gluten, No Dairy, No Nuts" },
-  { name: "Normal", meta: "" }
+  { name: "Black Sesame & Coconut Panna Cotta", meta: "" }
 ];
 
 /* ---------- Animasi muncul saat scroll (halus, sekali saja) ---------- */
