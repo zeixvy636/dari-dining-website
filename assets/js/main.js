@@ -37,7 +37,6 @@ var DESSERT_OPTIONS = [
     { selector: ".menu-card-head, .menu-course-block, .menu-price", type: "up", stagger: 70, delay: 120 },
     { selector: ".menu-legend", type: "up", delay: 60 },
     { selector: ".cta-inner > *", type: "up", stagger: 90 },
-    { selector: ".footer-inner", type: "up" },
     { selector: ".reserve-hero-inner > *", type: "up", stagger: 110 },
     { selector: ".event-info", type: "up", delay: 80 },
     { selector: ".form-card", type: "up", delay: 140 }
@@ -75,7 +74,7 @@ var DESSERT_OPTIONS = [
         el.classList.remove("reveal-out-up");
       }
     });
-  }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+  }, { threshold: 0.08, rootMargin: "-10% 0px -10% 0px" });
 
   elements.forEach(function (el) { observer.observe(el); });
 })();
