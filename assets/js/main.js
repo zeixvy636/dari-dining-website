@@ -66,7 +66,8 @@ var DESSERT_OPTIONS = [
       /* Keluar layar: elemen di atas layar keluar ke atas, elemen di bawah layar keluar ke bawah. */
       el.classList.remove("is-revealed");
       var rect = entry.boundingClientRect;
-      if (rect.bottom <= 0) {
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      if (rect.top + rect.height / 2 < vh / 2) {
         el.classList.add("reveal-out-up");
         el.classList.remove("reveal-out-down");
       } else {
