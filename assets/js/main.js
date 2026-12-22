@@ -18,7 +18,10 @@ var MAIN_COURSE_OPTIONS = [
   { name: "Seafood Mosaic", type: "Seafood" },
   { name: "Galbi-Style King Oyster Mushroom", type: "Vegetarian" }
 ];
-var DESSERT_OPTIONS = ["Normal", "No Gluten", "No Dairy", "No Nuts"];
+var DESSERT_OPTIONS = [
+  { name: "Jasuke Entremet with Donjang Caramel Fudge", meta: "" },
+  { name: "Black Sesame & Coconut Panna Cotta", meta: "No Gluten, No Dairy, No Nuts" }
+];
 
 /* ---------- Animasi muncul saat scroll (halus, sekali saja) ---------- */
 (function initScrollReveal() {
@@ -266,20 +269,30 @@ document.addEventListener("DOMContentLoaded", function () {
       dessertOptions.setAttribute("aria-label", "Dessert for Pax " + i);
 
       DESSERT_OPTIONS.forEach(function (dessert, optionIndex) {
+        var dessertValue = dessert.meta ? dessert.name + " (" + dessert.meta + ")" : dessert.name;
         var label = document.createElement("label");
         label.className = "option pax-option";
         var input = document.createElement("input");
         input.type = "radio";
         input.name = dessertField;
-        input.value = dessert;
+        input.value = dessertValue;
         input.id = dessertField + "_" + (optionIndex + 1);
-        if (selectedDessert === dessert) input.checked = true;
+        if (selectedDessert === dessertValue) input.checked = true;
         label.appendChild(input);
 
+        var dessertWrap = document.createElement("span");
+        dessertWrap.className = "pax-option-text";
         var optionName = document.createElement("span");
         optionName.className = "pax-option-name";
-        optionName.textContent = dessert;
-        label.appendChild(optionName);
+        optionName.textContent = dessert.name;
+        dessertWrap.appendChild(optionName);
+        if (dessert.meta) {
+          var optionMeta = document.createElement("span");
+          optionMeta.className = "pax-option-meta";
+          optionMeta.textContent = dessert.meta;
+          dessertWrap.appendChild(optionMeta);
+        }
+        label.appendChild(dessertWrap);
         dessertOptions.appendChild(label);
       });
 
