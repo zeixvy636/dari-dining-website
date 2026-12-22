@@ -654,23 +654,81 @@ a { color: inherit; text-decoration: none; }
 }
 
 .pax-menu-item {
-  padding: 16px 18px;
   border: 1px solid rgba(199, 169, 141, 0.35);
   background: rgba(35, 42, 17, 0.35);
+  transition: border-color 0.2s;
 }
 
-.pax-menu-title {
+.pax-menu-item.missing { border-color: #c96b5a; }
+
+.pax-menu-toggle {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 12px;
+  gap: 16px;
+  padding: 14px 16px 14px 18px;
+  background: none;
+  border: 0;
+  color: var(--cream);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pax-menu-toggle:focus-visible {
+  outline: 2px solid var(--lemon);
+  outline-offset: -2px;
+}
+
+.pax-menu-toggle-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pax-menu-name {
   font-family: var(--font-subhead);
   font-size: 18px;
   color: var(--cream);
 }
 
-.pax-menu-title .required { color: var(--lemon); }
+.pax-menu-name .required { color: var(--lemon); }
+
+.pax-menu-value {
+  font-size: 13px;
+  color: rgba(245, 241, 232, 0.55);
+}
+
+.pax-menu-item.has-selection .pax-menu-value { color: var(--lemon); }
+
+.pax-menu-chevron {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(199, 169, 141, 0.4);
+  color: var(--sand);
+  transition: transform 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.pax-menu-chevron svg { width: 16px; height: 16px; display: block; }
+
+.pax-menu-toggle[aria-expanded="true"] .pax-menu-chevron {
+  transform: rotate(180deg);
+  border-color: var(--lemon);
+  color: var(--lemon);
+}
+
+.pax-menu-panel {
+  padding: 14px 18px 18px;
+  border-top: 1px solid rgba(199, 169, 141, 0.2);
+}
+
+.pax-menu-panel[hidden] { display: none; }
 
 .pax-menu-options { gap: 10px; }
 .pax-menu-options .option { flex: 1 1 0; justify-content: center; }
@@ -972,6 +1030,7 @@ a { color: inherit; text-decoration: none; }
   .menu { padding: 64px 0; }
   .menu-card { padding: 44px 22px 36px; }
   .field-row { grid-template-columns: 1fr; gap: 0; }
-  .pax-menu-item { padding: 14px; }
+  .pax-menu-toggle { padding: 14px 14px 14px 16px; }
+  .pax-menu-panel { padding: 14px 16px 16px; }
   .pax-menu-options .option { flex: 1 1 100%; }
 }
