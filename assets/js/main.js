@@ -12,8 +12,13 @@ var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWFgcuWq4crZ00B-
 /* Ukuran maksimal file bukti bayar (dalam MB) */
 var MAX_FILE_MB = 5;
 
-/* Reservasi: pilihan main course */
-var MAIN_COURSE_OPTIONS = ["Beef", "Seafood", "Vegetarian"];
+/* Reservasi: pilihan menu per pax */
+var MAIN_COURSE_OPTIONS = [
+  { name: "Galbi-Style Steak", type: "Beef" },
+  { name: "Seafood Mosaic", type: "Seafood" },
+  { name: "Galbi-Style King Oyster Mushroom", type: "Vegetarian" }
+];
+var DESSERT_OPTIONS = ["Normal", "No Gluten", "No Dairy", "No Nuts"];
 
 document.addEventListener("DOMContentLoaded", function () {
   /* ---------- Menu mobile ---------- */
@@ -56,7 +61,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return false;
   }
 
-  /* ---------- Pilihan main course per pax ---------- */
+  /* ---------- Pilihan menu per pax ---------- */
   function getSelectedCourses() {
     var selected = {};
     if (!paxMenuList) return selected;
@@ -79,6 +84,13 @@ document.addEventListener("DOMContentLoaded", function () {
     return open;
   }
 
+  function describePaxSelection(main, dessert) {
+    var parts = [];
+    if (main) parts.push(main);
+    if (dessert) parts.push(dessert);
+    return parts.length ? parts.join(" \u00b7 ") : "Choose main course & dessert";
+  }
+
   function renderPaxMenus() {
     if (!paxMenuList || !paxMenuEmpty) return;
 
@@ -89,7 +101,7 @@ document.addEventListener("DOMContentLoaded", function () {
     paxMenuList.innerHTML = "";
 
     if (count < 1) {
-      paxMenuEmpty.textContent = "Enter the number of pax above to choose each guest's main course.";
+      paxMenuEmpty.textContent = "Enter the number of pax above to choose each guest's menu.";
       paxMenuEmpty.classList.remove("warn");
       paxMenuEmpty.style.display = "";
       return;
@@ -99,7 +111,10 @@ document.addEventListener("DOMContentLoaded", function () {
     paxMenuEmpty.style.display = "none";
 
     for (var i = 1; i <= count; i++) {
-      var fieldName = "main_course_" + i;
+      var mainField = "main_course_" + i;
+      var dessertField = "dessert_" + i;
+      var selectedMain = previous[mainField] || "";
+      var selectedDessert = previous[dessertField] || "";
       var isOpen = openPax[i] === true;
 
       var item = document.createElement("div");
@@ -124,10 +139,10 @@ document.addEventListener("DOMContentLoaded", function () {
       nameEl.appendChild(required);
       var valueEl = document.createElement("span");
       valueEl.className = "pax-menu-value";
-      valueEl.textContent = previous[fieldName] || "Choose main course";
+      valueEl.textContent = describePaxSelection(selectedMain, selectedDessert);
       left.appendChild(nameEl);
       left.appendChild(valueEl);
-      if (previous[fieldName]) item.classList.add("has-selection");
+      if (selectedMain || selectedDessert) item.classList.add("has-selection");
 
       var chevron = document.createElement("span");
       chevron.className = "pax-menu-chevron";
@@ -142,26 +157,90 @@ document.addEventListener("DOMContentLoaded", function () {
       panel.id = "pax-panel-" + i;
       panel.hidden = !isOpen;
 
-      var options = document.createElement("div");
-      options.className = "options pax-menu-options";
-      options.setAttribute("role", "radiogroup");
-      options.setAttribute("aria-label", "Main course for Pax " + i);
+      /* Main course */
+      var mainGroup = document.createElement("div");
+      mainGroup.className = "pax-menu-group";
+      var mainLabel = document.createElement("p");
+      mainLabel.className = "pax-menu-group-label";
+      mainLabel.textContent = "Main Course";
+      var mainReq = document.createElement("span");
+      mainReq.className = "required";
+      mainReq.textContent = " *";
+      mainReq.setAttribute("aria-hidden", "true");
+      mainLabel.appendChild(mainReq);
+      mainGroup.appendChild(mainLabel);
 
-      MAIN_COURSE_OPTIONS.forEach(function (course) {
+      var mainOptions = document.createElement("div");
+      mainOptions.className = "options pax-menu-options";
+      mainOptions.setAttribute("role", "radiogroup");
+      mainOptions.setAttribute("aria-label", "Main course for Pax " + i);
+
+      MAIN_COURSE_OPTIONS.forEach(function (option, optionIndex) {
         var label = document.createElement("label");
-        label.className = "option";
+        label.className = "option pax-option";
         var input = document.createElement("input");
         input.type = "radio";
-        input.name = fieldName;
-        input.value = course;
-        input.id = fieldName + "_" + course.toLowerCase();
-        if (previous[fieldName] === course) input.checked = true;
+        input.name = mainField;
+        input.value = option.name;
+        input.id = mainField + "_" + (optionIndex + 1);
+        if (selectedMain === option.name) input.checked = true;
         label.appendChild(input);
-        label.appendChild(document.createTextNode(" " + course));
-        options.appendChild(label);
+
+        var textWrap = document.createElement("span");
+        textWrap.className = "pax-option-text";
+        var optionName = document.createElement("span");
+        optionName.className = "pax-option-name";
+        optionName.textContent = option.name;
+        var optionMeta = document.createElement("span");
+        optionMeta.className = "pax-option-meta";
+        optionMeta.textContent = option.type;
+        textWrap.appendChild(optionName);
+        textWrap.appendChild(optionMeta);
+        label.appendChild(textWrap);
+        mainOptions.appendChild(label);
       });
 
-      panel.appendChild(options);
+      mainGroup.appendChild(mainOptions);
+      panel.appendChild(mainGroup);
+
+      /* Dessert */
+      var dessertGroup = document.createElement("div");
+      dessertGroup.className = "pax-menu-group";
+      var dessertLabel = document.createElement("p");
+      dessertLabel.className = "pax-menu-group-label";
+      dessertLabel.textContent = "Dessert";
+      var dessertReq = document.createElement("span");
+      dessertReq.className = "required";
+      dessertReq.textContent = " *";
+      dessertReq.setAttribute("aria-hidden", "true");
+      dessertLabel.appendChild(dessertReq);
+      dessertGroup.appendChild(dessertLabel);
+
+      var dessertOptions = document.createElement("div");
+      dessertOptions.className = "options pax-menu-options pax-dessert-options";
+      dessertOptions.setAttribute("role", "radiogroup");
+      dessertOptions.setAttribute("aria-label", "Dessert for Pax " + i);
+
+      DESSERT_OPTIONS.forEach(function (dessert, optionIndex) {
+        var label = document.createElement("label");
+        label.className = "option pax-option";
+        var input = document.createElement("input");
+        input.type = "radio";
+        input.name = dessertField;
+        input.value = dessert;
+        input.id = dessertField + "_" + (optionIndex + 1);
+        if (selectedDessert === dessert) input.checked = true;
+        label.appendChild(input);
+
+        var optionName = document.createElement("span");
+        optionName.className = "pax-option-name";
+        optionName.textContent = dessert;
+        label.appendChild(optionName);
+        dessertOptions.appendChild(label);
+      });
+
+      dessertGroup.appendChild(dessertOptions);
+      panel.appendChild(dessertGroup);
       item.appendChild(panel);
 
       paxMenuList.appendChild(item);
@@ -188,13 +267,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
     paxMenuList.addEventListener("change", function (event) {
       var input = event.target;
-      if (!input || input.type !== "radio" || input.name.indexOf("main_course_") !== 0) return;
+      if (!input || input.type !== "radio") return;
+      if (input.name.indexOf("main_course_") !== 0 && input.name.indexOf("dessert_") !== 0) return;
       var item = input.closest(".pax-menu-item");
       if (!item) return;
+      var mainSel = item.querySelector('input[name^="main_course_"]:checked');
+      var dessertSel = item.querySelector('input[name^="dessert_"]:checked');
       var valueEl = item.querySelector(".pax-menu-value");
-      if (valueEl) valueEl.textContent = input.value;
-      item.classList.add("has-selection");
-      item.classList.remove("missing");
+      if (valueEl) valueEl.textContent = describePaxSelection(mainSel ? mainSel.value : "", dessertSel ? dessertSel.value : "");
+      item.classList.toggle("has-selection", !!(mainSel || dessertSel));
+      if (mainSel && dessertSel) item.classList.remove("missing");
     });
   }
 
@@ -310,23 +392,36 @@ document.addEventListener("DOMContentLoaded", function () {
       return showError("Please enter the number of pax (minimum 1).");
     }
     var paxCount = Number(pax);
+    var paxItems = form.querySelectorAll(".pax-menu-item");
+
+    function revealMissingPax(item) {
+      if (!item) return;
+      var toggleBtn = item.querySelector(".pax-menu-toggle");
+      var panelEl = item.querySelector(".pax-menu-panel");
+      if (toggleBtn && panelEl) {
+        toggleBtn.setAttribute("aria-expanded", "true");
+        panelEl.hidden = false;
+      }
+      item.classList.add("missing");
+    }
+
     var mainCourses = [];
+    var desserts = [];
     for (var i = 1; i <= paxCount; i++) {
+      var paxItem = paxItems[i - 1];
       var chosenCourse = form.querySelector('input[name="main_course_' + i + '"]:checked');
       if (!chosenCourse) {
-        var missingItem = form.querySelectorAll(".pax-menu-item")[i - 1];
-        if (missingItem) {
-          var missingToggle = missingItem.querySelector(".pax-menu-toggle");
-          var missingPanel = missingItem.querySelector(".pax-menu-panel");
-          if (missingToggle && missingPanel) {
-            missingToggle.setAttribute("aria-expanded", "true");
-            missingPanel.hidden = false;
-          }
-          missingItem.classList.add("missing");
-        }
+        revealMissingPax(paxItem);
         return showError("Please choose a main course for Pax " + i + ".");
       }
       mainCourses.push(chosenCourse.value);
+
+      var chosenDessert = form.querySelector('input[name="dessert_' + i + '"]:checked');
+      if (!chosenDessert) {
+        revealMissingPax(paxItem);
+        return showError("Please choose a dessert for Pax " + i + ".");
+      }
+      desserts.push(chosenDessert.value);
     }
     if (!children) return showError("Please choose whether you are bringing children under 10.");
     if (diets.length === 0) return showError("Please choose at least one dietary option.");
@@ -356,6 +451,7 @@ document.addEventListener("DOMContentLoaded", function () {
     ];
     mainCourses.forEach(function (course, index) {
       rows.push(["Pax " + (index + 1) + " Main Course", course]);
+      rows.push(["Pax " + (index + 1) + " Dessert", desserts[index]]);
     });
     rows = rows.concat([
       ["Children Under 10", children.value],
@@ -376,6 +472,7 @@ document.addEventListener("DOMContentLoaded", function () {
           dietary: dietText,
           sharing: share.value,
           mainCourses: mainCourses,
+          desserts: desserts,
           fileName: file.name,
           fileType: file.type || "application/octet-stream",
           fileData: base64
@@ -398,7 +495,7 @@ document.addEventListener("DOMContentLoaded", function () {
         /* Simpan data terakhir di browser (hanya untuk kenyamanan) */
         try {
           localStorage.setItem("dari_reservation", JSON.stringify({
-            name: name, phone: phone, pax: pax, mainCourses: mainCourses,
+            name: name, phone: phone, pax: pax, mainCourses: mainCourses, desserts: desserts,
             children: children.value, dietary: dietText,
             sharing: share.value, paymentProof: file.name,
             savedAt: new Date().toISOString()
