@@ -12,6 +12,10 @@ var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWFgcuWq4crZ00B-
 /* Ukuran maksimal file bukti bayar (dalam MB) */
 var MAX_FILE_MB = 5;
 
+/* Reservasi: maksimal pax per meja dan pilihan main course */
+var MAX_PAX = 5;
+var MAIN_COURSE_OPTIONS = ["Beef", "Seafood", "Vegetarian"];
+
 document.addEventListener("DOMContentLoaded", function () {
   /* ---------- Menu mobile ---------- */
   var toggle = document.querySelector(".nav-toggle");
@@ -39,6 +43,9 @@ document.addEventListener("DOMContentLoaded", function () {
   var submitBtn = form.querySelector('button[type="submit"]');
   var submitLabel = submitBtn ? submitBtn.textContent : "Confirm Reservation";
   var phoneInput = document.getElementById("phone");
+  var paxInput = document.getElementById("pax");
+  var paxMenuList = document.getElementById("pax-menu-list");
+  var paxMenuEmpty = document.getElementById("pax-menu-empty");
 
   /* Nomor Indonesia: awalan 0 total 10-13 angka, atau awalan +62/62 total 11-15 angka. */
   function isValidPhone(value) {
@@ -48,6 +55,88 @@ document.addEventListener("DOMContentLoaded", function () {
     if (digits.indexOf("62") === 0) return digits.length >= 11 && digits.length <= 15;
     if (digits.indexOf("0") === 0) return digits.length >= 10 && digits.length <= 13;
     return false;
+  }
+
+  /* ---------- Pilihan main course per pax ---------- */
+  function getSelectedCourses() {
+    var selected = {};
+    if (!paxMenuList) return selected;
+    Array.prototype.forEach.call(
+      paxMenuList.querySelectorAll('input[type="radio"]:checked'),
+      function (input) { selected[input.name] = input.value; }
+    );
+    return selected;
+  }
+
+  function renderPaxMenus() {
+    if (!paxMenuList || !paxMenuEmpty) return;
+
+    var previous = getSelectedCourses();
+    var raw = paxInput ? paxInput.value.trim() : "";
+    var count = /^\d+$/.test(raw) ? Number(raw) : 0;
+    paxMenuList.innerHTML = "";
+
+    if (count < 1) {
+      paxMenuEmpty.textContent = "Enter the number of pax above to choose each guest's main course.";
+      paxMenuEmpty.classList.remove("warn");
+      paxMenuEmpty.style.display = "";
+      return;
+    }
+
+    if (count > MAX_PAX) {
+      paxMenuEmpty.textContent = "Maximum " + MAX_PAX + " guests per table. Please enter " + MAX_PAX + " or fewer.";
+      paxMenuEmpty.classList.add("warn");
+      paxMenuEmpty.style.display = "";
+      return;
+    }
+
+    paxMenuEmpty.style.display = "none";
+
+    for (var i = 1; i <= count; i++) {
+      var item = document.createElement("div");
+      item.className = "pax-menu-item";
+
+      var title = document.createElement("p");
+      title.className = "pax-menu-title";
+      var titleText = document.createElement("span");
+      titleText.textContent = "Pax " + i;
+      var required = document.createElement("span");
+      required.className = "required";
+      required.textContent = "*";
+      required.setAttribute("aria-hidden", "true");
+      title.appendChild(titleText);
+      title.appendChild(required);
+      item.appendChild(title);
+
+      var options = document.createElement("div");
+      options.className = "options pax-menu-options";
+      options.setAttribute("role", "radiogroup");
+      options.setAttribute("aria-label", "Main course for Pax " + i);
+
+      MAIN_COURSE_OPTIONS.forEach(function (course) {
+        var fieldName = "main_course_" + i;
+        var label = document.createElement("label");
+        label.className = "option";
+        var input = document.createElement("input");
+        input.type = "radio";
+        input.name = fieldName;
+        input.value = course;
+        input.id = fieldName + "_" + course.toLowerCase();
+        if (previous[fieldName] === course) input.checked = true;
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(" " + course));
+        options.appendChild(label);
+      });
+
+      item.appendChild(options);
+      paxMenuList.appendChild(item);
+    }
+  }
+
+  if (paxInput) {
+    paxInput.addEventListener("input", renderPaxMenus);
+    paxInput.addEventListener("change", renderPaxMenus);
+    renderPaxMenus();
   }
 
   /* Tampilkan input "Others" saat dicentang */
@@ -158,7 +247,21 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!isValidPhone(phone)) {
       return showError("Please enter a valid phone / WhatsApp number (10-13 digits, or +62 with up to 15 digits).");
     }
-    if (!pax || Number(pax) < 1) return showError("Please enter the number of pax (minimum 1).");
+    if (!pax || !/^\d+$/.test(pax) || Number(pax) < 1) {
+      return showError("Please enter the number of pax (minimum 1).");
+    }
+    if (Number(pax) > MAX_PAX) {
+      return showError("Maximum " + MAX_PAX + " guests per table.");
+    }
+    var paxCount = Number(pax);
+    var mainCourses = [];
+    for (var i = 1; i <= paxCount; i++) {
+      var chosenCourse = form.querySelector('input[name="main_course_' + i + '"]:checked');
+      if (!chosenCourse) {
+        return showError("Please choose a main course for Pax " + i + ".");
+      }
+      mainCourses.push(chosenCourse.value);
+    }
     if (!children) return showError("Please choose whether you are bringing children under 10.");
     if (diets.length === 0) return showError("Please choose at least one dietary option.");
     if (diets.indexOf("Others") !== -1 && !otherInput.value.trim()) {
@@ -183,12 +286,17 @@ document.addEventListener("DOMContentLoaded", function () {
     var rows = [
       ["Name", name],
       ["Phone / WhatsApp", phone],
-      ["Number of Pax", pax],
+      ["Number of Pax", pax]
+    ];
+    mainCourses.forEach(function (course, index) {
+      rows.push(["Pax " + (index + 1) + " Main Course", course]);
+    });
+    rows = rows.concat([
       ["Children Under 10", children.value],
       ["Dietary", dietText],
       ["Sharing Table", share.value],
       ["Payment Proof", file.name]
-    ];
+    ]);
 
     /* Kirim ke server */
     setLoading(true);
@@ -201,6 +309,7 @@ document.addEventListener("DOMContentLoaded", function () {
           children: children.value,
           dietary: dietText,
           sharing: share.value,
+          mainCourses: mainCourses,
           fileName: file.name,
           fileType: file.type || "application/octet-stream",
           fileData: base64
@@ -223,7 +332,8 @@ document.addEventListener("DOMContentLoaded", function () {
         /* Simpan data terakhir di browser (hanya untuk kenyamanan) */
         try {
           localStorage.setItem("dari_reservation", JSON.stringify({
-            name: name, phone: phone, pax: pax, children: children.value, dietary: dietText,
+            name: name, phone: phone, pax: pax, mainCourses: mainCourses,
+            children: children.value, dietary: dietText,
             sharing: share.value, paymentProof: file.name,
             savedAt: new Date().toISOString()
           }));

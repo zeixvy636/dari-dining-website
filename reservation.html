@@ -71,10 +71,20 @@
           <!-- 3. JUMLAH PAX -->
           <div class="field">
             <label class="field-label" for="pax">Number of Pax <span class="required">*</span></label>
-            <input type="number" id="pax" name="pax" min="1" step="1" placeholder="e.g. 2" required />
+            <input type="number" id="pax" name="pax" min="1" max="5" step="1" placeholder="e.g. 2" required />
+            <p class="field-hint">Maximum 5 guests per table.</p>
           </div>
 
-          <!-- 4. ANAK DI BAWAH 10 TAHUN -->
+          <!-- 4. PILIHAN MAIN COURSE PER PAX -->
+          <div class="field">
+            <span class="field-label">Main Course per Guest <span class="required">*</span></span>
+            <p class="field-hint">Each guest chooses one main course. The number of choices must match the number of pax.</p>
+            <p class="field-hint" id="pax-menu-empty">Enter the number of pax above to choose each guest's main course.</p>
+            <div id="pax-menu-list" class="pax-menu-list"></div>
+            <p class="menu-notice"><strong>Please note:</strong> Menu choices cannot be changed after your reservation is submitted.</p>
+          </div>
+
+          <!-- 5. ANAK DI BAWAH 10 TAHUN -->
           <div class="field">
             <span class="field-label question">Will any children under 10 be joining you? <span class="required">*</span></span>
             <div class="radio-list">
@@ -83,7 +93,7 @@
             </div>
           </div>
 
-          <!-- 5. DIETARY -->
+          <!-- 6. DIETARY -->
           <div class="field">
             <span class="field-label">Dietary <span class="required">*</span></span>
             <div class="options">
@@ -99,7 +109,7 @@
             </div>
           </div>
 
-          <!-- 6. SHARING TABLE PREFERENCE -->
+          <!-- 7. SHARING TABLE PREFERENCE -->
           <div class="field">
             <span class="field-label">Sharing Table Preference <span class="required">*</span></span>
             <div class="radio-list">
@@ -108,7 +118,7 @@
             </div>
           </div>
 
-          <!-- 7. PAYMENT PROOF -->
+          <!-- 8. PAYMENT PROOF -->
           <div class="field">
             <span class="field-label">Payment Proof <span class="required">*</span></span>
             <label class="upload-box" for="payment-proof">
@@ -136,6 +146,7 @@
           <h2>Reservation Received</h2>
           <p>Thank you. Here is a summary of your reservation details.</p>
           <div class="summary" id="success-summary"></div>
+          <p class="success-notice"><strong>Please note:</strong> Menu choices are final and cannot be changed.</p>
           <a href="/reservation" class="btn">Make Another Reservation</a>
         </div>
       </div>
