@@ -20,6 +20,50 @@ var MAIN_COURSE_OPTIONS = [
 ];
 var DESSERT_OPTIONS = ["Normal", "No Gluten", "No Dairy", "No Nuts"];
 
+/* ---------- Animasi muncul saat scroll (halus, sekali saja) ---------- */
+(function initScrollReveal() {
+  if (!("IntersectionObserver" in window)) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var groups = [
+    { selector: ".hero-content > *", type: "up", stagger: 110 },
+    { selector: ".about-photo", type: "left" },
+    { selector: ".about-text > *", type: "up", stagger: 80 },
+    { selector: ".menu .eyebrow, .menu-heading", type: "up", stagger: 100 },
+    { selector: ".menu-card", type: "scale", delay: 60 },
+    { selector: ".menu-card-head, .menu-course-block, .menu-price", type: "up", stagger: 70, delay: 120 },
+    { selector: ".menu-legend", type: "up", delay: 60 },
+    { selector: ".cta-inner > *", type: "up", stagger: 90 },
+    { selector: ".footer-inner", type: "up" },
+    { selector: ".reserve-hero-inner > *", type: "up", stagger: 110 },
+    { selector: ".event-info", type: "up", delay: 80 },
+    { selector: ".form-card", type: "up", delay: 140 }
+  ];
+
+  var elements = [];
+  groups.forEach(function (group) {
+    Array.prototype.forEach.call(document.querySelectorAll(group.selector), function (el, index) {
+      var delay = (group.delay || 0) + index * (group.stagger || 0);
+      el.setAttribute("data-reveal", group.type || "up");
+      el.style.setProperty("--reveal-delay", delay + "ms");
+      elements.push(el);
+    });
+  });
+  if (!elements.length) return;
+
+  document.documentElement.classList.add("reveal-ready");
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-revealed");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+
+  elements.forEach(function (el) { observer.observe(el); });
+})();
+
 document.addEventListener("DOMContentLoaded", function () {
   /* ---------- Menu mobile ---------- */
   var toggle = document.querySelector(".nav-toggle");
