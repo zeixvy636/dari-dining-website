@@ -14,9 +14,9 @@ var MAX_FILE_MB = 5;
 
 /* Reservasi: pilihan menu per pax */
 var MAIN_COURSE_OPTIONS = [
-  { name: "Galbi-Style Steak", type: "Beef" },
-  { name: "Seafood Mosaic", type: "Seafood" },
-  { name: "Galbi-Style King Oyster Mushroom", type: "Vegetarian" }
+  { name: "Galbi Style-Steak", type: "Beef" },
+  { name: "Jjampong Seafood Mosaic", type: "Seafood" },
+  { name: "Galbi Style-King Oyster Mushroom", type: "Vegetarian" }
 ];
 var DESSERT_OPTIONS = [
   { name: "Corn Chijeu Entremet", meta: "" },
