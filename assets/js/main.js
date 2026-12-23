@@ -39,7 +39,8 @@ var DESSERT_OPTIONS = [
     { selector: ".cta-inner > *", type: "up", stagger: 90 },
     { selector: ".reserve-hero-inner > *", type: "up", stagger: 110 },
     { selector: ".event-info", type: "up", delay: 80 },
-    { selector: ".form-card", type: "up", delay: 140 }
+    { selector: ".form-card", type: "up", delay: 140 },
+    { selector: ".connect-inner > *", type: "up", stagger: 90 }
   ];
 
   var elements = [];
